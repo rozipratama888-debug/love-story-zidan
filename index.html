@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will You Marry Me? 💍</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --rose: #e8a0b4;
+      --rose-light: #f5d5de;
+      --gold: #d4a853;
+      --gold-light: #f0dca8;
+      --bg-dark: #0a0a0a;
+      --bg-card: rgba(255,255,255,0.03);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .font-playfair { font-family: 'Playfair Display', serif; }
+
+    /* Floating Hearts */
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      animation: floatUp linear infinite;
+      opacity: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+
+    /* Sparkle */
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: sparkle 2s ease-in-out infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Photo Frame */
+    .photo-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 0 60px rgba(232, 160, 180, 0.2),
+        0 0 120px rgba(212, 168, 83, 0.1),
+        0 25px 50px rgba(0,0,0,0.5);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .photo-frame:hover {
+      box-shadow:
+        0 0 80px rgba(232, 160, 180, 0.35),
+        0 0 160px rgba(212, 168, 83, 0.2),
+        0 30px 60px rgba(0,0,0,0.6);
+      transform: translateY(-8px) scale(1.02);
+    }
+
+    .photo-frame::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      background: linear-gradient(135deg, var(--gold), var(--rose), var(--gold), var(--rose));
+      border-radius: 22px;
+      z-index: -1;
+      background-size: 300% 300%;
+      animation: borderGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes borderGlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Fade In Up */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fade-in-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Ring Animation */
+    @keyframes ringPulse {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(5deg) scale(1.1); }
+      75% { transform: rotate(-5deg) scale(1.1); }
+    }
+
+    .ring-animate {
+      animation: ringPulse 3s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    /* Glow Text */
+    .glow-text {
+      text-shadow: 0 0 40px rgba(232, 160, 180, 0.5), 0 0 80px rgba(232, 160, 180, 0.2);
+    }
+
+    .glow-gold {
+      text-shadow: 0 0 40px rgba(212, 168, 83, 0.5), 0 0 80px rgba(212, 168, 83, 0.2);
+    }
+
+    /* Timeline */
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, var(--rose), var(--gold), var(--rose), transparent);
+      transform: translateX(-50%);
+    }
+
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      box-shadow: 0 0 20px rgba(232, 160, 180, 0.5);
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    /* Button */
+    .btn-yes {
+      background: linear-gradient(135deg, var(--rose), #d4789c);
+      color: #fff;
+      padding: 18px 60px;
+      border-radius: 60px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 30px rgba(232, 160, 180, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 50px rgba(232, 160, 180, 0.6);
+    }
+
+    .btn-yes::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+      background-size: 200% 200%;
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 200%; }
+      100% { background-position: -200% -200%; }
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Success overlay */
+    .success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .success-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Petals */
+    .petal {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 1;
+      animation: petalFall linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes petalFall {
+      0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      50% { transform: translateY(50vh) rotate(180deg) translateX(80px); }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(110vh) rotate(360deg) translateX(-30px); opacity: 0; }
+    }
+
+    /* Music toggle */
+    .music-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .music-btn:hover {
+      background: rgba(255,255,255,0.1);
+      transform: scale(1.1);
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+
+    /* Noise overlay */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9998;
+      mix-blend-mode: overlay;
+    }
+
+    /* Grid background */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(232,160,180,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,160,180,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    /* Image inner glow */
+    .photo-inner-glow::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(10,10,10,0.4) 100%);
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .timeline-line { left: 24px; }
+      .timeline-dot { left: 24px; }
+    }
+  </style>
+</head>
+<body class="grid-bg">
+
+  <!-- Noise Overlay -->
+  <div class="noise-overlay"></div>
+
+  <!-- Floating Hearts Container -->
+  <div id="hearts-container"></div>
+
+  <!-- Falling Petals Container -->
+  <div id="petals-container"></div>
+
+  <!-- ============ HERO SECTION ============ -->
+  <section class="min-h-screen flex flex-col items-center justify-center px-6 relative overflow-hidden">
+    <!-- Background glow -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[rgba(232,160,180,0.06)] rounded-full blur-[120px]"></div>
+    <div class="absolute top-1/3 right-1/4 w-[300px] h-[300px] bg-[rgba(212,168,83,0.04)] rounded-full blur-[80px]"></div>
+
+    <!-- Top badge -->
+    <div class="fade-in-up mb-8 relative z-10">
+      <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(232,160,180,0.2)] bg-[rgba(232,160,180,0.05)] backdrop-blur-sm">
+        <span class="ring-animate">💍</span>
+        <span class="text-sm font-light tracking-widest uppercase" style="color: var(--rose-light);">Engagement</span>
+      </div>
+    </div>
+
+    <!-- Date -->
+    <div class="fade-in-up mb-6 relative z-10" style="transition-delay: 0.1s;">
+      <p class="text-sm font-light tracking-[0.3em] uppercase" style="color: var(--gold);">2025</p>
+    </div>
+
+    <!-- Main Title -->
+    <h1 class="fade-in-up font-playfair text-5xl md:text-7xl lg:text-8xl font-bold text-center leading-[1.05] mb-4 relative z-10 glow-text" style="transition-delay: 0.2s;">
+      Will You<br>
+      <span class="italic" style="background: linear-gradient(135deg, var(--rose), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Marry Me?</span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="fade-in-up text-base md:text-lg font-light text-center max-w-md mb-10 relative z-10" style="color: rgba(255,255,255,0.5); transition-delay: 0.3s;">
+      Sebuah pertanyaan kecil untuk masa depan yang besar bersamamu
+    </p>
+
+    <!-- Photo -->
+    <div class="fade-in-up relative z-10 w-full max-w-md mx-auto mb-10" style="transition-delay: 0.4s;">
+      <div class="photo-frame photo-inner-glow">
+        <img
+          src="https://z-cdn-media.chatglm.cn/files/db82e2bc-37f6-4023-ba8f-f30939f93f85.jpg?auth_key=1874888697-bfee8b8352cc477bb73ee2ea6918d124-0-9169a0dd62a64e8758a8bd17434e850c"
+          alt="Our Photo"
+          class="w-full h-auto block"
+          loading="eager"
+        />
+      </div>
+
+      <!-- Sparkles around photo -->
+      <div class="sparkle" style="top: 10%; left: -5%; animation-delay: 0s;"></div>
+      <div class="sparkle" style="top: 30%; right: -5%; animation-delay: 0.5s;"></div>
+      <div class="sparkle" style="bottom: 20%; left: -8%; animation-delay: 1s;"></div>
+      <div class="sparkle" style="bottom: 10%; right: -3%; animation-delay: 1.5s;"></div>
+      <div class="sparkle" style="top: 50%; left: -10%; animation-delay: 0.7s;"></div>
+      <div class="sparkle" style="top: 60%; right: -8%; animation-delay: 1.2s;"></div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="fade-in-up scroll-indicator relative z-10 flex flex-col items-center gap-2" style="transition-delay: 0.6s;">
+      <span class="text-xs tracking-[0.2em] uppercase" style="color: rgba(255,255,255,0.3);">Scroll</span>
+      <i data-lucide="chevron-down" class="w-4 h-4" style="color: rgba(255,255,255,0.3);"></i>
+    </div>
+  </section>
+
+  <!-- ============ LOVE LETTER SECTION ============ -->
+  <section class="py-24 md:py-32 px-6 relative">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-[rgba(212,168,83,0.04)] rounded-full blur-[100px]"></div>
+
+    <div class="max-w-2xl mx-auto text-center relative z-10">
+      <div class="fade-in-up mb-6">
+        <p class="text-sm tracking-[0.3em] uppercase" style="color: var(--gold);">Surat Kecil</p>
+      </div>
+
+      <h2 class="fade-in-up font-playfair text-3xl md:text-5xl font-bold mb-12 glow-gold" style="transition-delay: 0.1s;">
+        Untuk <span class="italic" style="color: var(--rose);">Satu-satunya</span>
+      </h2>
+
+      <div class="fade-in-up" style="transition-delay: 0.2s;">
+        <div class="rounded-2xl p-8 md:p-12 border border-[rgba(255,255,255,0.05)]" style="background: var(--bg-card); backdrop-filter: blur(10px);">
+          <p class="text-lg md:text-xl font-light leading-relaxed mb-6" style="color: rgba(255,255,255,0.7);">
+            "Aku tidak pernah percaya pada takdir,<br>
+            sampai aku menemukanmu."
+          </p>
+          <p class="text-base font-light leading-[1.8]" style="color: rgba(255,255,255,0.45);">
+            Di setiap cerita cinta, ada satu momen yang mengubah segalanya — momen di mana dunia berhenti berputar dan hanya ada kita berdua. Momen itu tiba saat pertama kali aku melihat senyummu, dan sejak saat itu, aku tahu bahwa hidupku tidak akan pernah sama lagi.
+          </p>
+          <p class="text-base font-light leading-[1.8] mt-4" style="color: rgba(255,255,255,0.45);">
+            Kamu bukan sekadar kekasih. Kamu adalah rumah yang selalu ingin aku pulang, adalah alasan di balik setiap senyum di pagi hari, adalah mimpi yang tidak pernah ingin aku bangunkan.
+          </p>
+          <div class="mt-8 pt-6 border-t border-[rgba(255,255,255,0.05)]">
+            <p class="font-playfair italic text-xl" style="color: var(--rose-light);">Dengan segenap cinta — selamanya.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TIMELINE SECTION ============ -->
+  <section class="py-24 md:py-32 px-6 relative">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-16">
+        <div class="fade-in-up mb-4">
+          <p class="text-sm tracking-[0.3em] uppercase" style="color: var(--gold);">Perjalanan Cinta</p>
+        </div>
+        <h2 class="fade-in-up font-playfair text-3xl md:text-5xl font-bold glow-text" style="transition-delay: 0.1s;">
+          Kisah <span class="italic" style="color: var(--rose);">Kita</span>
+        </h2>
+      </div>
+
+      <div class="relative">
+        <!-- Timeline line (desktop) -->
+        <div class="timeline-line hidden md:block"></div>
+
+        <!-- Timeline items -->
+        <div class="space-y-16 md:space-y-24">
+          <!-- Item 1 -->
+          <div class="fade-in-up relative flex flex-col md:flex-row items-center gap-6 md:gap-12">
+            <div class="timeline-dot hidden md:block" style="top: 50%;"></div>
+            <div class="md:w-1/2 md:text-right md:pr-12">
+              <div class="rounded-2xl p-6 border border-[rgba(255,255,255,0.05)]" style="background: var(--bg-card);">
+                <span class="text-xs tracking-[0.2em] uppercase" style="color: var(--gold);">Pertama Bertemu</span>
+                <h3 class="font-playfair text-xl font-semibold mt-2 mb-2" style="color: var(--rose-light);">Hari Itu...</h3>
+                <p class="text-sm font-light" style="color: rgba(255,255,255,0.45);">Pertama kali mata kita bertemu, dan dunia seolah berhenti berputar. Senyummu menjadi magnet yang tak bisa ku lawan.</p>
+              </div>
+            </div>
+            <div class="md:w-1/2 md:pl-12">
+              <span class="text-4xl">✨</span>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="fade-in-up relative flex flex-col md:flex-row-reverse items-center gap-6 md:gap-12" style="transition-delay: 0.1s;">
+            <div class="timeline-dot hidden md:block" style="top: 50%;"></div>
+            <div class="md:w-1/2 md:text-left md:pl-12">
+              <div class="rounded-2xl p-6 border border-[rgba(255,255,255,0.05)]" style="background: var(--bg-card);">
+                <span class="text-xs tracking-[0.2em] uppercase" style="color: var(--gold);">Dekatkan Hati</span>
+                <h3 class="font-playfair text-xl font-semibold mt-2 mb-2" style="color: var(--rose-light);">Semakin Dekat</h3>
+                <p class="text-sm font-light" style="color: rgba(255,255,255,0.45);">Obrolan malam yang tak pernah habis, tawa yang menggema, dan perlahan hati kita saling menyapa tanpa kata.</p>
+              </div>
+            </div>
+            <div class="md:w-1/2 md:pr-12 md:text-right">
+              <span class="text-4xl">🌙</span>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="fade-in-up relative flex flex-col md:flex-row items-center gap-6 md:gap-12" style="transition-delay: 0.2s;">
+            <div class="timeline-dot hidden md:block" style="top: 50%;"></div>
+            <div class="md:w-1/2 md:text-right md:pr-12">
+              <div class="rounded-2xl p-6 border border-[rgba(255,255,255,0.05)]" style="background: var(--bg-card);">
+                <span class="text-xs tracking-[0.2em] uppercase" style="color: var(--gold);">Jadian</span>
+                <h3 class="font-playfair text-xl font-semibold mt-2 mb-2" style="color: var(--rose-light);">Resmi Milikmu</h3>
+                <p class="text-sm font-light" style="color: rgba(255,255,255,0.45);">Hari di mana aku berani mengatakan perasaanku, dan kamu membalas dengan senyuman terindah di hidupku.</p>
+              </div>
+            </div>
+            <div class="md:w-1/2 md:pl-12">
+              <span class="text-4xl">💕</span>
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="fade-in-up relative flex flex-col md:flex-row-reverse items-center gap-6 md:gap-12" style="transition-delay: 0.3s;">
+            <div class="timeline-dot hidden md:block" style="top: 50%;"></div>
+            <div class="md:w-1/2 md:text-left md:pl-12">
+              <div class="rounded-2xl p-6 border border-[rgba(255,255,255,0.05)]" style="background: var(--bg-card);">
+                <span class="text-xs tracking-[0.2em] uppercase" style="color: var(--gold);">Hari Ini</span>
+                <h3 class="font-playfair text-xl font-semibold mt-2 mb-2" style="color: var(--rose-light);">Lamaran 💍</h3>
+                <p class="text-sm font-light" style="color: rgba(255,255,255,0.45);">Dan hari ini, dengan cincin di tangan dan hati yang berdebar, aku ingin mengajakmu melangkah ke babak baru — bersama, selamanya.</p>
+              </div>
+            </div>
+            <div class="md:w-1/2 md:pr-12 md:text-right">
+              <span class="text-4xl">💍</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROMISE SECTION ============ -->
+  <section class="py-24 md:py-32 px-6 relative overflow-hidden">
+    <div class="absolute inset-0 bg-[rgba(232,160,180,0.02)]"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[rgba(232,160,180,0.05)] rounded-full blur-[120px]"></div>
+
+    <div class="max-w-3xl mx-auto text-center relative z-10">
+      <div class="fade-in-up mb-4">
+        <p class="text-sm tracking-[0.3em] uppercase" style="color: var(--gold);">Janji Suci</p>
+      </div>
+
+      <h2 class="fade-in-up font-playfair text-3xl md:text-5xl font-bold mb-12 glow-text" style="transition-delay: 0.1s;">
+        Aku Berjanji...
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="fade-in-up rounded-2xl p-6 border border-[rgba(255,255,255,0.05)] text-left" style="background: var(--bg-card); backdrop-filter: blur(10px); transition-delay: 0.15s;">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center mb-4" style="background: rgba(232,160,180,0.1);">
+            <i data-lucide="heart" class="w-5 h-5" style="color: var(--rose);"></i>
+          </div>
+          <h3 class="font-playfair text-lg font-semibold mb-2" style="color: var(--rose-light);">Mencintaimu</h3>
+          <p class="text-sm font-light" style="color: rgba(255,255,255,0.4);">Di setiap suka dan duka, di setiap musim yang datang dan pergi.</p>
+        </div>
+
+        <div class="fade-in-up rounded-2xl p-6 border border-[rgba(255,255,255,0.05)] text-left" style="background: var(--bg-card); backdrop-filter: blur(10px); transition-delay: 0.2s;">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center mb-4" style="background: rgba(212,168,83,0.1);">
+            <i data-lucide="shield" class="w-5 h-5" style="color: var(--gold);"></i>
+          </div>
+          <h3 class="font-playfair text-lg font-semibold mb-2" style="color: var(--gold-light);">Melindungimu</h3>
+          <p class="text-sm font-light" style="color: rgba(255,255,255,0.4);">Menjadi tempat yang paling aman untukmu pulang dan berlindung.</p>
+        </div>
+
+        <div class="fade-in-up rounded-2xl p-6 border border-[rgba(255,255,255,0.05)] text-left" style="background: var(--bg-card); backdrop-filter: blur(10px); transition-delay: 0.25s;">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center mb-4" style="background: rgba(232,160,180,0.1);">
+            <i data-lucide="smile" class="w-5 h-5" style="color: var(--rose);"></i>
+          </div>
+          <h3 class="font-playfair text-lg font-semibold mb-2" style="color: var(--rose-light);">Membahagiakanmu</h3>
+          <p class="text-sm font-light" style="color: rgba(255,255,255,0.4);">Berusaha setiap hari agar senyummu tak pernah menghilang dari wajahmu.</p>
+        </div>
+
+        <div class="fade-in-up rounded-2xl p-6 border border-[rgba(255,255,255,0.05)] text-left" style="background: var(--bg-card); backdrop-filter: blur(10px); transition-delay: 0.3s;">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center mb-4" style="background: rgba(212,168,83,0.1);">
+            <i data-lucide="infinity" class="w-5 h-5" style="color: var(--gold);"></i>
+          </div>
+          <h3 class="font-playfair text-lg font-semibold mb-2" style="color: var(--gold-light);">Selamanya</h3>
+          <p class="text-sm font-light" style="color: rgba(255,255,255,0.4);">Bukan hanya untuk hari ini, tapi untuk setiap napas yang tersisa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE QUESTION SECTION ============ -->
+  <section class="py-32 md:py-48 px-6 relative overflow-hidden">
+    <!-- Background effects -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[rgba(232,160,180,0.08)] rounded-full blur-[150px]"></div>
+    <div class="absolute top-1/3 left-1/4 w-[300px] h-[300px] bg-[rgba(212,168,83,0.05)] rounded-full blur-[100px]"></div>
+    <div class="absolute bottom-1/3 right-1/4 w-[300px] h-[300px] bg-[rgba(232,160,180,0.04)] rounded-full blur-[100px]"></div>
+
+    <div class="max-w-2xl mx-auto text-center relative z-10">
+      <!-- Ring emoji -->
+      <div class="fade-in-up mb-8">
+        <span class="ring-animate text-6xl md:text-7xl">💍</span>
+      </div>
+
+      <!-- The Question -->
+      <h2 class="fade-in-up font-playfair text-4xl md:text-6xl lg:text-7xl font-bold mb-6 glow-text" style="transition-delay: 0.1s;">
+        Maukah<br>
+        <span class="italic" style="background: linear-gradient(135deg, var(--rose), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Menikah Denganku?</span>
+      </h2>
+
+      <p class="fade-in-up text-base font-light mb-12" style="color: rgba(255,255,255,0.4); transition-delay: 0.2s;">
+        Tekan tombol di bawah untuk menjawab...
+      </p>
+
+      <!-- Yes Button -->
+      <div class="fade-in-up" style="transition-delay: 0.3s;">
+        <button class="btn-yes" id="yesBtn" onclick="sayYes()">
+          <span class="relative z-10">Ya, Aku Mau! 💍</span>
+        </button>
+      </div>
+
+      <!-- Subtle hint -->
+      <p class="fade-in-up mt-6 text-xs" style="color: rgba(255,255,255,0.15); transition-delay: 0.4s;">
+        (hanya ada satu jawaban yang benar 😉)
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="py-12 px-6 border-t border-[rgba(255,255,255,0.05)]">
+    <div class="max-w-2xl mx-auto text-center">
+      <p class="font-playfair italic text-lg mb-2" style="color: var(--rose-light);">
+        "Dua jiwa, satu hati, selamanya."
+      </p>
+      <p class="text-xs" style="color: rgba(255,255,255,0.2);">
+        Dibuat dengan 💖 untuk orang yang paling berarti
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============ SUCCESS OVERLAY ============ -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="text-center px-6">
+      <span class="text-8xl mb-8 block ring-animate">💍</span>
+      <h2 class="font-playfair text-5xl md:text-7xl font-bold mb-4" style="background: linear-gradient(135deg, var(--rose), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        Istimewa!
+      </h2>
+      <p class="text-xl md:text-2xl font-light mb-2" style="color: rgba(255,255,255,0.7);">
+        Kamu menjawab <span style="color: var(--rose);">Ya!</span>
+      </p>
+      <p class="text-base font-light max-w-md mx-auto mb-8" style="color: rgba(255,255,255,0.4);">
+        Terima kasih sudah mau menjadi bagian terindah dalam hidupku. Aku berjanji akan membuatmu bahagia setiap harinya. 🤍
+      </p>
+      <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-[rgba(232,160,180,0.2)]" style="background: rgba(232,160,180,0.05);">
+        <i data-lucide="heart" class="w-4 h-4" style="color: var(--rose);"></i>
+        <span class="text-sm font-light" style="color: var(--rose-light);">Selamanya bersama, mulai hari ini</span>
+        <i data-lucide="heart" class="w-4 h-4" style="color: var(--rose);"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ========== FLOATING HEARTS ==========
+    function createHeart() {
+      const container = document.getElementById('hearts-container');
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.innerHTML = ['♥', '♡', '❤', '💕', '🤍', '✨'][Math.floor(Math.random() * 6)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (Math.random() * 16 + 10) + 'px';
+      heart.style.animationDuration = (Math.random() * 8 + 8) + 's';
+      heart.style.animationDelay = Math.random() * 2 + 's';
+      heart.style.color = Math.random() > 0.5 ? 'rgba(232,160,180,0.4)' : 'rgba(212,168,83,0.3)';
+      container.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 18000);
+    }
+
+    setInterval(createHeart, 800);
+
+    // ========== FALLING PETALS ==========
+    function createPetal() {
+      const container = document.getElementById('petals-container');
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      petal.innerHTML = '🌸';
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.fontSize = (Math.random() * 12 + 8) + 'px';
+      petal.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      petal.style.animationDelay = Math.random() * 5 + 's';
+      container.appendChild(petal);
+
+      setTimeout(() => petal.remove(), 22000);
+    }
+
+    setInterval(createPetal, 2000);
+
+    // ========== SCROLL ANIMATIONS ==========
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+    // ========== CONFETTI ==========
+    function createConfetti() {
+      const colors = ['#e8a0b4', '#d4a853', '#f5d5de', '#f0dca8', '#fff', '#ff6b9d', '#c084fc'];
+      const shapes = ['circle', 'square'];
+
+      for (let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti-piece');
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        const size = Math.random() * 10 + 5;
+
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.width = size + 'px';
+        confetti.style.height = size + 'px';
+        confetti.style.backgroundColor = color;
+        confetti.style.borderRadius = shape === 'circle' ? '50%' : '2px';
+        confetti.style.animation = `confettiFall ${Math.random() * 3 + 2}s linear ${Math.random() * 1}s forwards`;
+
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+    }
+
+    // ========== SAY YES ==========
+    function sayYes() {
+      // Create confetti burst
+      createConfetti();
+
+      // Show overlay with slight delay for drama
+      setTimeout(() => {
+        document.getElementById('successOverlay').classList.add('active');
+        // Re-init lucide in overlay
+        lucide.createIcons();
+      }, 500);
+
+      // Extra confetti waves
+      setTimeout(createConfetti, 1500);
+      setTimeout(createConfetti, 3000);
+
+      // Burst of hearts
+      for (let i = 0; i < 20; i++) {
+        setTimeout(createHeart, i * 100);
+      }
+    }
+
+    // ========== INITIAL HEARTS ON LOAD ==========
+    window.addEventListener('load', () => {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(createHeart, i * 300);
+      }
+    });
+  </script>
+</body>
+</html>
